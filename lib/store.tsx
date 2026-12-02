@@ -48,7 +48,7 @@ import type {
 } from "./types";
 import { uid } from "./utils";
 import { letterBody } from "./letters";
-import { clearEntitlement, loadEntitlement } from "./billing";
+import { clearEntitlement, loadEntitlement, productOf } from "./billing";
 import { syncBilling, type BillingSync } from "./pay-client";
 
 function defaultDB(): AppDB {
@@ -758,7 +758,7 @@ function applyEntitlement(db: AppDB, userId: string): AppDB {
     ...db,
     profiles: {
       ...db.profiles,
-      [userId]: { ...current, plan: e.plan, billingInterval: e.interval },
+      [userId]: { ...current, plan: productOf(e.plan), billingInterval: e.interval },
     },
   };
 }

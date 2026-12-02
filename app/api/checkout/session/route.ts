@@ -1,4 +1,4 @@
-import { catalogItem, type BillingInterval, type PayablePlan } from "@/lib/billing";
+import { catalogItem, parsePlan, type BillingInterval, type PayablePlan } from "@/lib/billing";
 import { isPaidCheckout } from "@/lib/entitlements";
 import { getStripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
@@ -21,8 +21,11 @@ export async function GET(request: Request) {
   const paid = isPaidCheckout(session.payment_status);
   const state = paid ? "paid" : session.status === "complete" ? "processing" : "unpaid";
 
-  const plan: PayablePlan =
-    session.metadata?.plan === "shield" || (!session.metadata?.plan && session.mode === "subscription") ? "shield" : "kit";
+  const plan: PayablePlan = session.metadata?.plan
+    ? parsePlan(session.metadata.plan)
+    : session.mode === "subscription"
+      ? "shield"
+      : "kit";
   const interval = (session.metadata?.interval === "year" ? "year" : "month") as BillingInterval;
   const item = catalogItem(plan, interval);
 

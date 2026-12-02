@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE } from "@/lib/billing";
 import { Button, Card, DisclaimerNote, Field, Input, Modal, Select } from "@/components/ui";
 import { calculate, DEFAULT_INPUTS, loadDraft, saveDraft } from "@/lib/calculator";
 import { HIGHLIGHT_STATES, INCOME_TYPES, MAILBOX_PROVIDERS } from "@/lib/constants";
@@ -247,7 +248,7 @@ export function Calculator({ compact }: { compact?: boolean }) {
             href="/checkout/start?plan=kit"
             className="inline-flex h-11 items-center justify-center rounded-lg bg-accent text-sm font-medium text-accent-fg hover:bg-accent-hover"
           >
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
           <div className="flex flex-col gap-2">
             <Button variant="outline" className="w-full" onClick={() => setBlueprintOpen(true)}>

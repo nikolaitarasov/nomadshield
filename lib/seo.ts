@@ -1,3 +1,5 @@
+import { PRICE } from "./billing";
+
 /** Canonical public origin. Hardcoded so sitemap/robots never emit localhost. */
 export const CANONICAL_ORIGIN = "https://nomadshield.io";
 
@@ -7,7 +9,7 @@ export function siteUrl() {
 
 export const DEFAULT_TITLE = "NomadShield — leave the high-tax state, keep the proof";
 export const DEFAULT_DESCRIPTION =
-  "Self-serve domicile playbooks, generated packets, and a 183-day audit vault for US nomads leaving CA, NY, and other high-tax states. Florida, Texas, South Dakota. $49 kit + $19/mo Shield.";
+  `Self-serve domicile playbooks, generated packets, and a 183-day audit vault for US nomads leaving CA, NY, and other high-tax states. Florida, Texas, South Dakota. ${PRICE.kit} kit + ${PRICE.shieldMonth}/mo Shield.`;
 
 export const SAVVY_FAQS: { q: string; a: string }[] = [
   {
@@ -24,7 +26,7 @@ export const SAVVY_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How does pricing compare?",
-    a: "SavvyNomad charges a monthly subscription because they operate mail and concierge. NomadShield charges for software: $0 for the calculator, $49 one-time for the Migration Kit, and $19/mo or $190/yr for Audit Shield. We do not forward your mail, so there is no scan or postage line item.",
+    a: `SavvyNomad charges a monthly subscription because they operate mail and concierge. NomadShield charges for software: $0 for the calculator, ${PRICE.kit} one-time for the Migration Kit, and ${PRICE.shieldMonth}/mo or ${PRICE.shieldYear}/yr for Audit Shield. We do not forward your mail, so there is no scan or postage line item.`,
   },
   {
     q: "What about South Dakota?",

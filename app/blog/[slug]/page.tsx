@@ -1,3 +1,4 @@
+import { PRICE } from "@/lib/billing";
 import { JsonLd } from "@/components/json-ld";
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
@@ -106,7 +107,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="surface mt-12 p-6">
           <h2 className="font-semibold text-foreground">Run the numbers, then keep the file</h2>
           <p className="mt-2 text-sm text-muted">
-            Free calculator on the homepage. $49 Migration Kit for the 6-step engine. $19/mo Audit Shield for the 183-day
+            Free calculator on the homepage. {PRICE.kit} Migration Kit for the 6-step engine. {PRICE.shieldMonth}/mo Audit Shield for the 183-day
             log.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -114,7 +115,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               Calculator →
             </Link>
             <Link href="/checkout/start?plan=kit" className="text-sm text-accent hover:underline">
-              Start migration — $49 →
+              Start migration — {PRICE.kit} →
             </Link>
             <Link href="/savvy-nomad" className="text-sm text-accent hover:underline">
               How we differ from a mailbox concierge →

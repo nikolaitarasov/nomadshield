@@ -1,6 +1,7 @@
 // Server-only: uses the service-role client and the Stripe secret key. Never import from "use client".
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
+import { parsePlan, productOf } from "./billing";
 import {
   derivePlan,
   isPaidCheckout,
@@ -59,12 +60,12 @@ function idOf(v: string | { id: string } | null | undefined) {
  */
 export async function refFromCheckoutSession(stripe: Stripe, s: Stripe.Checkout.Session): Promise<PurchaseRef> {
   const subscriptionId = idOf(s.subscription);
-  const product: Product =
-    s.metadata?.plan === "shield" || s.metadata?.plan === "kit"
-      ? s.metadata.plan
-      : s.mode === "subscription"
-        ? "shield"
-        : "kit";
+  // "setup" (done-with-you) unlocks the kit; the human part is fulfilled outside the app.
+  const product: Product = s.metadata?.plan
+    ? productOf(parsePlan(s.metadata.plan))
+    : s.mode === "subscription"
+      ? "shield"
+      : "kit";
   let interval: Interval = s.metadata?.interval === "year" ? "year" : "month";
   if (!s.metadata?.interval && subscriptionId) {
     const sub = await stripe.subscriptions.retrieve(subscriptionId);

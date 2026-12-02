@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE } from "@/lib/billing";
 import { CheckoutModal } from "@/components/app-shell";
 import { Badge, Button, Card, Field, Input, Modal, Select } from "@/components/ui";
 import { DISCLAIMER_LONG, DISCLAIMER_VERSION } from "@/lib/constants";
@@ -7,6 +8,7 @@ import { TARGET_STATES, US_STATES } from "@/lib/states";
 import { useApp } from "@/lib/store";
 import type { FilingStatus, Plan, TargetState } from "@/lib/types";
 import { downloadText } from "@/lib/utils";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -48,21 +50,27 @@ export default function SettingsPage() {
         <p className="mt-2 text-sm text-muted">Upgrades are billed on Stripe’s hosted checkout.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => setCheckout("kit")}>
-            Buy Migration Kit $49
+            Buy Migration Kit {PRICE.kit}
           </Button>
           <Button size="sm" variant="outline" onClick={() => setCheckout("shield")}>
             Subscribe Audit Shield
           </Button>
         </div>
         <div className="mt-4 border-t border-border pt-4">
-          <h3 className="text-sm font-medium">CPA partner waitlist</h3>
-          <p className="mt-1 text-xs text-muted">No fake live CPA chat.</p>
-          {profile.conciergeWaitlist ? (
-            <p className="mt-2 text-sm text-accent">You’re on the waitlist.</p>
-          ) : (
-            <Button size="sm" className="mt-2" variant="secondary" onClick={joinConcierge}>
-              Book a CPA partner
-            </Button>
+          <h3 className="text-sm font-medium">Want a human on your move?</h3>
+          <p className="mt-1 text-xs text-muted">
+            Done-With-You Setup: a 60-minute call and a packet review before you sign. Includes the Migration Kit.
+          </p>
+          <Link
+            href="/checkout/start?plan=setup"
+            className="mt-2 inline-flex h-8 items-center rounded-lg bg-muted-bg px-3 text-sm font-medium hover:bg-border"
+          >
+            Get set up — {PRICE.setup}
+          </Link>
+          {!profile.conciergeWaitlist && (
+            <button type="button" onClick={joinConcierge} className="ml-3 text-xs text-muted hover:text-foreground">
+              Or join the CPA partner waitlist
+            </button>
           )}
         </div>
       </Card>

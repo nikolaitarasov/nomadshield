@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE } from "@/lib/billing";
 import { OwnerLine } from "@/components/owner-line";
 import { DISCLAIMER_SHORT, OWNER } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ export function MarketingHeader() {
             href="/checkout/start?plan=kit"
             className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover"
           >
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
         </div>
         <button className="md:hidden rounded-lg p-2 hover:bg-muted-bg" onClick={() => setOpen((v) => !v)}>
@@ -66,7 +67,7 @@ export function MarketingHeader() {
             Log in
           </Link>
           <Link href="/checkout/start?plan=kit" className="mt-2 block rounded-lg bg-accent py-2 text-center text-sm font-medium text-accent-fg">
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
         </div>
       )}

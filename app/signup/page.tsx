@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE } from "@/lib/billing";
 import { Logo } from "@/components/marketing";
 import { OwnerLine } from "@/components/owner-line";
 import { Button, Field, Input } from "@/components/ui";
@@ -70,7 +71,7 @@ function SignupForm() {
           {intended === "shield"
             ? "Create an account, then pay for Audit Shield on Stripe."
             : intended === "kit"
-              ? "Create an account, then pay $49 on Stripe for the Migration Kit."
+              ? `Create an account, then pay ${PRICE.kit} on Stripe for the Migration Kit.`
               : "Free calculator access. Upgrade anytime."}
         </p>
         <form onSubmit={onSubmit} className="mt-6 space-y-3">

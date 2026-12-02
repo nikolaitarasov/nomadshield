@@ -1,3 +1,4 @@
+import { KIT_CENTS, PRICE, SHIELD_MONTH_CENTS } from "@/lib/billing";
 import { JsonLd } from "@/components/json-ld";
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     absolute: "NomadShield and SavvyNomad — two ways to set up a US domicile",
   },
   description:
-    "SavvyNomad is a Florida mailbox and concierge. NomadShield is domicile software: a 6-step playbook, generated packets, and a 183-day audit vault. Keep the mailbox you already have. $49 kit + $19/mo Shield.",
+    `SavvyNomad is a Florida mailbox and concierge. NomadShield is domicile software: a 6-step playbook, generated packets, and a 183-day audit vault. Keep the mailbox you already have. ${PRICE.kit} kit + ${PRICE.shieldMonth}/mo Shield.`,
   keywords: [
     "SavvyNomad alternative",
     "Savvy Nomad alternative",
@@ -41,7 +42,7 @@ const TABLE: [string, string, string][] = [
   ["Best if", "You want one team to issue an address, forward paper, and walk you through notary and DMV", "You already have a virtual mailbox and want a self-serve checklist plus a day log"],
   ["States", "Florida-first (South Dakota no longer offered)", "Florida primary, Texas secondary, South Dakota playbook with 2026 context"],
   ["Mail", "Included with the subscription", "Bring-your-own: Anytime Mailbox, PostScan, iPostal1, Traveling Mailbox, Escapees, US Global Mail"],
-  ["Pricing", "Monthly subscription for mail + concierge (plans vary)", "Free calculator · $49 one-time Migration Kit · $19/mo or $190/yr Audit Shield"],
+  ["Pricing", "Monthly subscription for mail + concierge (plans vary)", `Free calculator · ${PRICE.kit} one-time Migration Kit · ${PRICE.shieldMonth}/mo or ${PRICE.shieldYear}/yr Audit Shield`],
   ["After the move", "Ongoing mail + compliance alerts + CPA chat minutes", "183-day calendar, evidence vault, 1-click defense PDF"],
   ["How you work", "Signup, then humans (notary, mail, guidance)", "Checklist and letters generate in the same session; humans optional"],
 ];
@@ -68,8 +69,8 @@ export default function SavvyNomadPage() {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       offers: [
-        { "@type": "Offer", name: "Migration Kit", price: "49", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Audit Shield", price: "19", priceCurrency: "USD", unitText: "MONTH" },
+        { "@type": "Offer", name: "Migration Kit", price: String(KIT_CENTS / 100), priceCurrency: "USD" },
+        { "@type": "Offer", name: "Audit Shield", price: String(SHIELD_MONTH_CENTS / 100), priceCurrency: "USD", unitText: "MONTH" },
       ],
       description: DEFAULT_SOFTWARE_DESC,
     },
@@ -112,7 +113,7 @@ export default function SavvyNomadPage() {
             href="/checkout/start?plan=kit"
             className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg"
           >
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
           <Link
             href="/#calculator"
@@ -198,15 +199,15 @@ export default function SavvyNomadPage() {
           </div>
           <div className="surface border-accent/40 p-4 ring-1 ring-accent/20">
             <p className="text-xs text-accent">Migration Kit</p>
-            <p className="text-2xl font-semibold">$49</p>
+            <p className="text-2xl font-semibold">{PRICE.kit}</p>
             <p className="mt-1 text-xs text-muted">One-time. 6-step engine, packets, letters, one target state.</p>
           </div>
           <div className="surface p-4">
             <p className="text-xs text-muted">Audit Shield</p>
             <p className="text-2xl font-semibold">
-              $19<span className="text-sm font-normal text-muted">/mo</span>
+              {PRICE.shieldMonth}<span className="text-sm font-normal text-muted">/mo</span>
             </p>
-            <p className="mt-1 text-xs text-muted">or $190/yr · 183-day log, vault, defense PDF</p>
+            <p className="mt-1 text-xs text-muted">or {PRICE.shieldYear}/yr · 183-day log, vault, defense PDF</p>
           </div>
         </div>
 
@@ -250,7 +251,7 @@ export default function SavvyNomadPage() {
             href="/checkout/start?plan=kit"
             className="mt-5 inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg"
           >
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
         </div>
         <DisclaimerNote className="mt-8" />

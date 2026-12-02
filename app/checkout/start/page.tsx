@@ -3,7 +3,7 @@
 import { Logo } from "@/components/marketing";
 import { OwnerLine } from "@/components/owner-line";
 import { Button } from "@/components/ui";
-import { catalogItem, type BillingInterval, type PayablePlan } from "@/lib/billing";
+import { catalogItem, parsePlan, PRICE, type BillingInterval, type PayablePlan } from "@/lib/billing";
 import { startCheckout } from "@/lib/pay-client";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ import { Suspense, useEffect, useState } from "react";
 function Start() {
   const params = useSearchParams();
   const { session, profile, hydrated } = useApp();
-  const plan: PayablePlan = params.get("plan") === "shield" ? "shield" : "kit";
+  const plan: PayablePlan = parsePlan(params.get("plan"));
   const [interval, setInterval] = useState<BillingInterval>(
     params.get("interval") === "year" ? "year" : "month",
   );
@@ -66,7 +66,7 @@ function Start() {
                 interval === "month" ? "border-accent text-accent" : "border-border",
               )}
             >
-              $19/mo
+              {PRICE.shieldMonth}/mo
             </button>
             <button
               type="button"
@@ -76,7 +76,7 @@ function Start() {
                 interval === "year" ? "border-accent text-accent" : "border-border",
               )}
             >
-              $190/yr
+              {PRICE.shieldYear}/yr
             </button>
           </div>
         )}

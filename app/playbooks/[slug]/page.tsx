@@ -1,3 +1,4 @@
+import { PRICE } from "@/lib/billing";
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
 import { playbookBySlug, PUBLIC_PLAYBOOKS } from "@/lib/playbooks";
@@ -72,7 +73,7 @@ export default async function PlaybookPage({ params }: { params: Promise<{ slug:
             href="/checkout/start?plan=kit"
             className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg"
           >
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
           <Link href="/#calculator" className="inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm hover:bg-muted-bg">
             Run the calculator

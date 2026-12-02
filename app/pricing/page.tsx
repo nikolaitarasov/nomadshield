@@ -1,16 +1,26 @@
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
+import { PRICE } from "@/lib/billing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pricing — $49 kit, $19/mo Shield",
-  description:
-    "NomadShield software pricing: free calculator, $49 one-time Migration Kit, $19/mo or $190/yr Audit Shield. We don’t forward mail, so there is no postage line item.",
+  title: `Pricing — ${PRICE.kit} kit, ${PRICE.setup} done-with-you setup, ${PRICE.shieldMonth}/mo Shield`,
+  description: `NomadShield pricing: free calculator, ${PRICE.kit} one-time Migration Kit, ${PRICE.setup} Done-With-You Setup with a 60-minute call and packet review, and ${PRICE.shieldMonth}/mo or ${PRICE.shieldYear}/yr Audit Shield. Keep the mailbox you already have.`,
   alternates: { canonical: "/pricing" },
 };
 
-const TIERS = [
+type Tier = {
+  name: string;
+  price: string;
+  extra: string;
+  tag?: string;
+  points: string[];
+  cta: { href: string; label: string };
+  featured: boolean;
+};
+
+const TIERS: Tier[] = [
   {
     name: "Free",
     price: "$0",
@@ -21,7 +31,7 @@ const TIERS = [
   },
   {
     name: "Migration Kit",
-    price: "$49",
+    price: PRICE.kit,
     extra: "one-time, one target state",
     points: [
       "Full 6-step engine (FL, TX, or SD)",
@@ -30,19 +40,34 @@ const TIERS = [
       "BYO mailbox connect (preview) or manual address",
       "Mail stays with your existing provider",
     ],
-    cta: { href: "/checkout/start?plan=kit", label: "Start migration — $49" },
+    cta: { href: "/checkout/start?plan=kit", label: `Start migration — ${PRICE.kit}` },
+    featured: false,
+  },
+  {
+    name: "Done-With-You Setup",
+    price: PRICE.setup,
+    extra: "one-time",
+    tag: "Best for a first move",
+    points: [
+      "Everything in the Migration Kit",
+      "60-minute call: we map your move step by step",
+      "Packet review before you sign (completeness check)",
+      "Email help until your new license is issued",
+      "CPA referral if your facts are complex",
+    ],
+    cta: { href: "/checkout/start?plan=setup", label: `Get set up — ${PRICE.setup}` },
     featured: true,
   },
   {
     name: "Audit Shield",
-    price: "$19",
-    extra: "/mo or $190/yr",
+    price: PRICE.shieldMonth,
+    extra: `/mo or ${PRICE.shieldYear}/yr`,
     points: [
       "183-day presence calendar (3 buckets)",
       "Second watch state",
       "Evidence vault (5 GB)",
       "1-click audit defense PDF",
-      "In-app reminders (email job is a stub)",
+      "Works with any mailbox or domicile service",
     ],
     cta: { href: "/checkout/start?plan=shield", label: "Add Audit Shield" },
     featured: false,
@@ -64,22 +89,30 @@ export default async function PricingPage({
           </p>
         )}
         <p className="text-[11px] font-medium uppercase tracking-wider text-accent">Pricing</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Three numbers. Software, not a mailbox bill.</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Do it yourself, or do it with us.</h1>
         <p className="mt-3 max-w-2xl text-muted">
-          A concierge mailbox is a monthly service because it handles paper. NomadShield is priced as software so you can
-          keep the mailbox you already have.
+          Moving your domicile is usually worth thousands a year in state income tax. Pay once for the playbook, add a
+          human if you want one, and keep the proof with Audit Shield. Keep the mailbox you already have.
         </p>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TIERS.map((t) => (
             <div
               key={t.name}
-              className={`surface p-6 ${t.featured ? "border-accent/40 ring-1 ring-accent/25" : ""}`}
+              className={`surface flex flex-col p-6 ${t.featured ? "border-accent/40 ring-1 ring-accent/25" : ""}`}
+              data-tier={t.name}
             >
-              <p className="text-sm text-muted">{t.name}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-muted">{t.name}</p>
+                {t.tag && (
+                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent">
+                    {t.tag}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-4xl font-semibold">
                 {t.price} <span className="text-sm font-normal text-muted">{t.extra}</span>
               </p>
-              <ul className="mt-5 space-y-2 text-sm text-muted">
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-muted">
                 {t.points.map((p) => (
                   <li key={p}>— {p}</li>
                 ))}
@@ -97,14 +130,12 @@ export default async function PricingPage({
         </div>
 
         <div className="surface mt-8 p-6">
-          <h2 className="font-semibold">Concierge add-on — waitlist</h2>
+          <h2 className="font-semibold">What the setup call is, and isn&apos;t</h2>
           <p className="mt-2 text-sm text-muted">
-            Book a CPA partner when the facts are messy (part-year, equity, a house you still own). There is no live CPA
-            chat in this product, on purpose.
+            It is a working session on your move: the order of steps, which documents to bring, and a check that your
+            packet is complete before you sign. It is not tax or legal advice. If your facts are messy (part-year
+            income, equity, a house you still own), we&apos;ll point you to a CPA.
           </p>
-          <Link href="/signup?waitlist=1" className="mt-4 inline-flex text-sm text-accent hover:underline">
-            Join the CPA partner waitlist →
-          </Link>
         </div>
         <DisclaimerNote className="mt-8" />
       </div>

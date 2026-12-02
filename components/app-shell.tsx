@@ -2,6 +2,7 @@
 
 import { OwnerLine } from "@/components/owner-line";
 import { Badge, Button, Modal } from "@/components/ui";
+import { catalogItem, PRICE } from "@/lib/billing";
 import { DISCLAIMER_SHORT, DISCLAIMER_VERSION } from "@/lib/constants";
 import { startCheckout } from "@/lib/pay-client";
 import { hasKit, hasShield, useApp } from "@/lib/store";
@@ -172,7 +173,7 @@ export function PlanGate({
       <div className="absolute inset-0 flex items-center justify-center p-4">
         <div className="surface max-w-md p-6 text-center">
           <h3 className="font-semibold">
-            {need === "kit" ? "Migration Kit — $49 one-time" : "Audit Shield — $19/mo"}
+            {need === "kit" ? `Migration Kit — ${PRICE.kit} one-time` : `Audit Shield — ${PRICE.shieldMonth}/mo`}
           </h3>
           <p className="mt-2 text-sm text-muted">
             {need === "kit"
@@ -221,7 +222,7 @@ export function CheckoutModal({
               interval === "month" ? "border-accent text-accent" : "border-border",
             )}
           >
-            $19/mo
+            {PRICE.shieldMonth}/mo
           </button>
           <button
             onClick={() => setInterval("year")}
@@ -230,7 +231,7 @@ export function CheckoutModal({
               interval === "year" ? "border-accent text-accent" : "border-border",
             )}
           >
-            $190/yr
+            {PRICE.shieldYear}/yr
           </button>
         </div>
       )}
@@ -254,7 +255,7 @@ export function CheckoutModal({
           }
         }}
       >
-        {plan === "kit" ? "Pay $49 — Migration Kit" : interval === "year" ? "Pay $190/yr — Audit Shield" : "Pay $19/mo — Audit Shield"}
+        {catalogItem(plan, interval).button}
       </Button>
     </Modal>
   );

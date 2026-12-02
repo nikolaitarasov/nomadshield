@@ -1,3 +1,4 @@
+import { PRICE, SETUP_CENTS } from "@/lib/billing";
 import { Calculator, ShieldDemo } from "@/components/calculator";
 import { JsonLd } from "@/components/json-ld";
 import { MarketingShell } from "@/components/marketing";
@@ -46,7 +47,7 @@ export default function HomePage() {
             offers: {
               "@type": "AggregateOffer",
               lowPrice: "0",
-              highPrice: "190",
+              highPrice: String(SETUP_CENTS / 100),
               priceCurrency: "USD",
             },
           },
@@ -65,7 +66,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
               Self-serve domicile playbooks, generated packets, and a 183-day audit vault for US nomads leaving CA, NY,
-              and other high-tax states. Florida, Texas, South Dakota. $49 kit + $19/mo Shield.
+              and other high-tax states. Florida, Texas, South Dakota. {PRICE.kit} kit + {PRICE.shieldMonth}/mo Shield.
             </p>
             <ul className="mt-6 space-y-2 text-sm text-muted">
               <li>— Bring the mailbox you already have. We organize the domicile file around it.</li>
@@ -145,7 +146,7 @@ export default function HomePage() {
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">The year-after file is the product.</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             A Florida address gets you started. Audit Shield is the year that follows: nights, receipts, and an exhibit
-            list you can hand a CPA if a notice shows up — $19/mo, or $190/yr.
+            list you can hand a CPA if a notice shows up — {PRICE.shieldMonth}/mo, or {PRICE.shieldYear}/yr.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted">
             <li>— Three buckets: target state, former high-tax state(s), everywhere else.</li>
@@ -173,7 +174,7 @@ export default function HomePage() {
             <Card className="border-accent/40 ring-1 ring-accent/20">
               <p className="text-sm text-accent">Migration Kit</p>
               <p className="mt-1 text-3xl font-semibold">
-                $49 <span className="text-sm font-normal text-muted">one-time</span>
+                {PRICE.kit} <span className="text-sm font-normal text-muted">one-time</span>
               </p>
               <ul className="mt-4 space-y-2 text-sm text-muted">
                 <li>Full 6-step engine, one target state</li>
@@ -184,15 +185,15 @@ export default function HomePage() {
                 href="/checkout/start?plan=kit"
                 className="mt-5 inline-flex h-10 w-full items-center justify-center rounded-lg bg-accent text-sm font-medium text-accent-fg"
               >
-                Start migration — $49
+                Start migration — {PRICE.kit}
               </Link>
             </Card>
             <Card>
               <p className="text-sm text-muted">Audit Shield</p>
               <p className="mt-1 text-3xl font-semibold">
-                $19 <span className="text-sm font-normal text-muted">/mo</span>
+                {PRICE.shieldMonth} <span className="text-sm font-normal text-muted">/mo</span>
               </p>
-              <p className="text-xs text-muted">or $190/yr</p>
+              <p className="text-xs text-muted">or {PRICE.shieldYear}/yr</p>
               <ul className="mt-4 space-y-2 text-sm text-muted">
                 <li>183-day logger + watch state</li>
                 <li>5 GB evidence vault</li>
@@ -201,11 +202,11 @@ export default function HomePage() {
             </Card>
           </div>
           <p className="mt-6 text-sm text-muted">
-            Concierge is waitlist only. If you want a human,{" "}
-            <Link href="/signup?waitlist=1" className="text-accent hover:underline">
-              book a CPA partner
+            Want a human on your first move?{" "}
+            <Link href="/checkout/start?plan=setup" className="text-accent hover:underline">
+              Done-With-You Setup — {PRICE.setup}
             </Link>{" "}
-            — we will not fake a live CPA chat.
+            adds a 60-minute call and a packet review to the kit.
           </p>
         </div>
       </section>
@@ -221,7 +222,7 @@ export default function HomePage() {
             ["Model", "Bundled FL address + mail + concierge", "Software playbook + audit vault; mail optional"],
             ["States", "Florida-first (SD discontinued)", "FL / TX / SD playbooks"],
             ["Mail", "Forwarding included with the subscription", "Bring-your-own mailbox, or enter an address"],
-            ["Pricing", "Monthly subscription for mail + concierge", "Free calculator / $49 kit / $19/mo Shield"],
+            ["Pricing", "Monthly subscription for mail + concierge", `Free calculator / ${PRICE.kit} kit / ${PRICE.shieldMonth}/mo Shield`],
             ["After move", "Mail continues + compliance alerts + CPA chat", "183-day calendar, evidence vault, defense PDF"],
             ["How you work", "Concierge-led: notary, mail, guidance", "Same-session checklist and generated letters"],
           ].map((row) => (
@@ -252,7 +253,7 @@ export default function HomePage() {
                 ["Model", "Bundled FL address + mail + concierge", "Software playbook + audit vault; mail optional"],
                 ["States", "Florida-first (SD discontinued)", "FL / TX / SD playbooks"],
                 ["Mail", "Forwarding included with the subscription", "Bring-your-own mailbox, or enter an address"],
-                ["Pricing", "Monthly subscription for mail + concierge", "Free calculator / $49 kit / $19/mo Shield"],
+                ["Pricing", "Monthly subscription for mail + concierge", `Free calculator / ${PRICE.kit} kit / ${PRICE.shieldMonth}/mo Shield`],
                 ["After move", "Mail continues + compliance alerts + CPA chat", "183-day calendar, evidence vault, defense PDF"],
                 ["How you work", "Concierge-led: notary, mail, guidance", "Same-session checklist and generated letters"],
               ].map((row) => (

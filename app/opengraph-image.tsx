@@ -1,3 +1,4 @@
+import { PRICE } from "@/lib/billing";
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
@@ -34,10 +35,19 @@ export default function OpenGraphImage() {
           NomadShield
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 58, fontWeight: 650, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-            Leave the high-tax state.
-            <br />
-            Keep the proof.
+          {/* Satori: an element with several children needs display:flex. */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 58,
+              fontWeight: 650,
+              letterSpacing: "-0.03em",
+              lineHeight: 1.05,
+            }}
+          >
+            <span>Leave the high-tax state.</span>
+            <span>Keep the proof.</span>
           </div>
           <div style={{ fontSize: 24, color: "#8b97a8", maxWidth: 820 }}>
             Self-serve domicile playbooks and a 183-day audit vault. Keep the mailbox you already have.
@@ -45,8 +55,8 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", gap: 28, color: "#34d399", fontSize: 20 }}>
           <span>Free calculator</span>
-          <span>$49 kit</span>
-          <span>$19/mo Shield</span>
+          <span>{`${PRICE.kit} kit`}</span>
+          <span>{`${PRICE.shieldMonth}/mo Shield`}</span>
         </div>
       </div>
     ),

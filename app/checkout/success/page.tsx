@@ -3,7 +3,7 @@
 import { Logo } from "@/components/marketing";
 import { OwnerLine } from "@/components/owner-line";
 import { Button } from "@/components/ui";
-import { saveEntitlement, type BillingInterval, type PayablePlan } from "@/lib/billing";
+import { productOf, saveEntitlement, SETUP_BOOKING_URL, type BillingInterval, type PayablePlan } from "@/lib/billing";
 import { useApp } from "@/lib/store";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -41,6 +41,8 @@ function Success() {
   const router = useRouter();
   const { session, setPlan, refreshBilling, hydrated, demoMode } = useApp();
   const [view, setView] = useState<View>({ kind: "verifying" });
+  const [boughtSetup, setBoughtSetup] = useState(false);
+  const [receiptEmail, setReceiptEmail] = useState("");
   const started = useRef(false);
   const sessionId = params.get("session_id") ?? "";
 
@@ -76,7 +78,9 @@ function Success() {
       if (!r.ok) throw new Error(data.error || "Could not reach Stripe.");
       if (data.state === "unpaid") throw new Error("This checkout wasn't completed, so no charge was made.");
       const settled = data.state !== "processing";
-      const label = data.label || (data.plan === "kit" ? "Migration Kit" : "Audit Shield");
+      const label = data.label || (data.plan === "shield" ? "Audit Shield" : "Migration Kit");
+      setBoughtSetup(data.plan === "setup");
+      setReceiptEmail(data.email || session?.email || "");
 
       // Remember the receipt on this device. Cloud: a claim the server verifies at next sign-in.
       saveEntitlement({
@@ -88,7 +92,7 @@ function Success() {
       });
 
       if (demoMode) {
-        if (settled && session) setPlan(data.plan, data.interval);
+        if (settled && session) setPlan(productOf(data.plan), data.interval);
         setView(!settled ? { kind: "processing", label } : session ? { kind: "active", label } : { kind: "needs_account", label });
         return;
       }
@@ -106,6 +110,9 @@ function Success() {
         <Logo />
       </div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-16" data-checkout-state={view.kind}>
+        {boughtSetup && view.kind !== "verifying" && view.kind !== "error" && (
+          <SetupNextStep email={receiptEmail} />
+        )}
         {view.kind === "verifying" && <p className="text-sm text-muted">Confirming your Stripe payment…</p>}
 
         {view.kind === "active" && (
@@ -180,6 +187,33 @@ function Success() {
       <div className="px-4 pb-8">
         <OwnerLine className="text-center" />
       </div>
+    </div>
+  );
+}
+
+/** Done-with-you buyers: the human half of the purchase. Shown above whichever state applies. */
+function SetupNextStep({ email }: { email: string }) {
+  return (
+    <div className="surface mb-8 p-5" data-setup-next-step>
+      <p className="text-[11px] uppercase tracking-wider text-accent">Your setup call</p>
+      {SETUP_BOOKING_URL ? (
+        <>
+          <p className="mt-2 text-sm text-muted">Pick a 60-minute slot. Bring your current ID and your mailbox address.</p>
+          <a
+            href={SETUP_BOOKING_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-lg bg-accent text-sm font-medium text-accent-fg hover:bg-accent-hover"
+          >
+            Book your call
+          </a>
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-muted">
+          We&apos;ll email {email || "you"} within one business day to schedule your 60-minute call. Meanwhile, the
+          Migration Kit is yours to start.
+        </p>
+      )}
     </div>
   );
 }

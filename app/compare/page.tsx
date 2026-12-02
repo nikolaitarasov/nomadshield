@@ -1,3 +1,4 @@
+import { PRICE } from "@/lib/billing";
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
 import type { Metadata } from "next";
@@ -36,7 +37,7 @@ const ROWS: [string, string, string, string, string][] = [
   [
     "Pricing",
     "Monthly subscription for mail + concierge (plans vary)",
-    "Free calculator · $49 Migration Kit · $19/mo or $190/yr Audit Shield",
+    `Free calculator · ${PRICE.kit} Migration Kit · ${PRICE.shieldMonth}/mo or ${PRICE.shieldYear}/yr Audit Shield`,
     "Membership + mail fees (varies by plan) — not a domicile SaaS",
     "$0 software, high time cost, easy to miss a tie",
   ],
@@ -137,7 +138,7 @@ export default function ComparePage() {
           href="/checkout/start?plan=kit"
           className="mt-8 inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg"
         >
-          Start migration — $49
+          Start migration — {PRICE.kit}
         </Link>
         <DisclaimerNote className="mt-8" />
       </div>

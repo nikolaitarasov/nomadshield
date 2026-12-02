@@ -60,7 +60,7 @@ STRIPE_SECRET_KEY=sk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
-Set `NEXT_PUBLIC_APP_URL` to the Render URL. Stripe Checkout Sessions work with **only** `STRIPE_SECRET_KEY` (products are created inline at $49 / $19/mo / $190/yr). Optional: Dashboard Payment Links (`NEXT_PUBLIC_STRIPE_LINK_*`) or existing Price IDs.
+Set `NEXT_PUBLIC_APP_URL` to the Render URL. Stripe Checkout Sessions work with **only** `STRIPE_SECRET_KEY` (products are created inline from the prices in `lib/billing.ts`). Optional: Dashboard Payment Links (`NEXT_PUBLIC_STRIPE_LINK_*`) or existing Price IDs (`STRIPE_PRICE_*`). A Price ID is only used when its amount matches `lib/billing.ts`; otherwise checkout logs a warning and charges the catalog price, so the site and Stripe can never disagree. Set `NEXT_PUBLIC_SETUP_BOOKING_URL` (Calendly, Cal.com, …) to show Setup buyers a booking button; without it they are told you will email them within one business day.
 
 Webhook endpoint: `https://<your-service>.onrender.com/api/stripe/webhook`  
 Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`.
@@ -150,9 +150,11 @@ On Render, set the same three Supabase keys **before** a new deploy (`NEXT_PUBLI
 | Plan | Price | Includes |
 |---|---|---|
 | Free | $0 | Calculator, risk score, Tax Blueprint capture |
-| Migration Kit | **$49 one-time** | 6-step engine for one state, packets, letters, BYO mailbox |
-| Audit Shield | **$19/mo or $190/yr** | Day logger, 5 GB vault, defense PDF, reminders |
-| Concierge | Waitlist | “Book a CPA partner” — no fake live chat |
+| Migration Kit | **$149 one-time** | 6-step engine for one state, packets, letters, BYO mailbox |
+| Done-With-You Setup | **$399 one-time** | Migration Kit + 60-minute call + packet review + email help until the license is issued. Collects from/to state and phone at checkout. Unlocks `kit`; the call is fulfilled by hand (find buyers in Stripe by `metadata.plan = setup`). |
+| Audit Shield | **$29/mo or $249/yr** | Day logger, 5 GB vault, defense PDF, reminders |
+
+Prices live in one place: `lib/billing.ts` (`*_CENTS`, `PRICE`, `catalogItem`). Every page, OG image, and JSON-LD reads from there.
 
 Buy buttons send customers to **Stripe Checkout** (or a Dashboard Payment Link if you set those env vars). After payment they return to `/checkout/success`, which verifies the session and unlocks the plan.
 

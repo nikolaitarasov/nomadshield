@@ -24,40 +24,7 @@ South Dakota playbooks include explicit 2026 risk warnings because payroll provi
 
 By using NomadShield you agree that you are responsible for your own filings, travel, and records, and that you will consult a qualified professional for advice specific to your facts.`;
 
-export const PLANS = {
-  free: {
-    id: "free" as const,
-    name: "Free",
-    price: "$0",
-    blurb: "See the number before you talk to anyone.",
-    cta: "Run the calculator",
-  },
-  kit: {
-    id: "kit" as const,
-    name: "Migration Kit",
-    price: "$49",
-    period: "one-time",
-    blurb: "Full 6-step engine for one target state, form packets, letter generator.",
-    cta: "Start migration — $49",
-  },
-  shield: {
-    id: "shield" as const,
-    name: "Audit Shield",
-    price: "$19",
-    period: "/mo",
-    yearly: "$190",
-    yearlyPeriod: "/yr",
-    blurb: "183-day logger, 5 GB evidence vault, 1-click defense PDF, reminders.",
-    cta: "Add Audit Shield — $19/mo",
-  },
-  concierge: {
-    id: "concierge" as const,
-    name: "Concierge",
-    price: "Waitlist",
-    blurb: "Book a CPA partner when you want a human. No fake live chat.",
-    cta: "Join CPA partner waitlist",
-  },
-};
+// Prices and plan copy live in lib/billing.ts (PRICE, catalogItem).
 
 export const DEMO_EMAIL = "demo@nomadshield.app";
 export const DEMO_PASSWORD = "Demo1234!";

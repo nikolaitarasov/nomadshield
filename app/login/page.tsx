@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE } from "@/lib/billing";
 import { Logo } from "@/components/marketing";
 import { OwnerLine } from "@/components/owner-line";
 import { Button, Field, Input } from "@/components/ui";
@@ -92,7 +93,7 @@ function LoginForm() {
         <p className="mt-6 text-sm text-muted">
           No account?{" "}
           <Link href="/checkout/start?plan=kit" className="text-accent hover:underline">
-            Start migration — $49
+            Start migration — {PRICE.kit}
           </Link>
         </p>
         <OwnerLine className="mt-8" />

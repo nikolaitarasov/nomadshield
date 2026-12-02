@@ -23,7 +23,8 @@ export async function startCheckout(opts: {
   window.location.href = data.url;
 }
 
-export type BillingSync = { plan: "free" | PayablePlan; interval: BillingInterval; claimed: boolean };
+/** What /api/billing/sync returns: the entitlement on profiles.plan (never "setup"). */
+export type BillingSync = { plan: "free" | "kit" | "shield"; interval: BillingInterval; claimed: boolean };
 
 /**
  * Ask the server to reconcile the signed-in user's plan with Stripe (see /api/billing/sync).

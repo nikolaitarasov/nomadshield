@@ -1,3 +1,4 @@
+import { PRICE } from "@/lib/billing";
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
@@ -32,7 +33,7 @@ export default function OpenGraphImage() {
             Concierge mailbox vs self-serve playbook and 183-day audit file. Keep the mailbox you already pay for.
           </div>
         </div>
-        <div style={{ fontSize: 22, color: "#34d399" }}>$49 kit · $19/mo Audit Shield · FL / TX / SD</div>
+        <div style={{ fontSize: 22, color: "#34d399" }}>{`${PRICE.kit} kit · ${PRICE.shieldMonth}/mo Audit Shield · FL / TX / SD`}</div>
       </div>
     ),
     size,
