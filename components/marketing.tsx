@@ -112,6 +112,11 @@ export function MarketingFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/move" className="hover:text-foreground">
+                    Move guides by state
+                  </Link>
+                </li>
+                <li>
                   <Link href="/blog" className="hover:text-foreground">
                     Blog
                   </Link>

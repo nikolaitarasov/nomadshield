@@ -5,7 +5,7 @@ import { Button, Card, DisclaimerNote, Field, Input, Modal, Select } from "@/com
 import { calculate, DEFAULT_INPUTS, loadDraft, saveDraft } from "@/lib/calculator";
 import { HIGHLIGHT_STATES, INCOME_TYPES, MAILBOX_PROVIDERS } from "@/lib/constants";
 import { useApp } from "@/lib/store";
-import { TARGET_STATES, US_STATES } from "@/lib/states";
+import { getState, TARGET_STATES, US_STATES } from "@/lib/states";
 import type { CalculatorInputs, IncomeType, MailboxProviderId, TargetState } from "@/lib/types";
 import { cn, money } from "@/lib/utils";
 import { AlertTriangle, Check, Mail, ShieldAlert } from "lucide-react";
@@ -20,8 +20,16 @@ export function Calculator({ compact }: { compact?: boolean }) {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const draft = loadDraft();
-    if (draft) setInputs(draft);
+    const base = loadDraft() ?? DEFAULT_INPUTS;
+    // Deep links from /move/<from>-to-<to> pages: ?from=CA&to=FL preselects the route.
+    const q = new URLSearchParams(window.location.search);
+    const from = q.get("from")?.toUpperCase();
+    const to = q.get("to")?.toUpperCase();
+    setInputs({
+      ...base,
+      ...(from && getState(from) ? { fromState: from } : {}),
+      ...(to === "FL" || to === "TX" || to === "SD" ? { targetState: to } : {}),
+    });
   }, []);
 
   useEffect(() => {

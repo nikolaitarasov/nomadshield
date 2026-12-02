@@ -1,4 +1,5 @@
 import { POSTS } from "@/lib/blog";
+import { MOVE_PAIRS } from "@/lib/moves";
 import { PUBLIC_PLAYBOOKS } from "@/lib/playbooks";
 import { siteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
@@ -14,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/compare`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/playbooks`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/move`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
@@ -29,5 +31,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly",
     priority: 0.85,
   }));
-  return [...pages, ...playbooks, ...posts];
+  const moves: MetadataRoute.Sitemap = MOVE_PAIRS.map((p) => ({
+    url: `${base}/move/${p.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+  return [...pages, ...playbooks, ...moves, ...posts];
 }

@@ -1,6 +1,7 @@
 import { PRICE } from "@/lib/billing";
 import { MarketingShell } from "@/components/marketing";
 import { DisclaimerNote } from "@/components/ui";
+import { MOVE_PAIRS } from "@/lib/moves";
 import { playbookBySlug, PUBLIC_PLAYBOOKS } from "@/lib/playbooks";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -79,6 +80,17 @@ export default async function PlaybookPage({ params }: { params: Promise<{ slug:
             Run the calculator
           </Link>
         </div>
+        <p className="mt-6 text-sm text-muted">
+          Moving to {playbook.name} from:{" "}
+          {MOVE_PAIRS.filter((m) => m.to.abbr === playbook.state).map((m, i, arr) => (
+            <span key={m.slug}>
+              <Link href={`/move/${m.slug}`} className="text-accent hover:underline">
+                {m.fromName}
+              </Link>
+              {i < arr.length - 1 ? " · " : ""}
+            </span>
+          ))}
+        </p>
         <p className="mt-4 text-xs text-muted">
           Other playbooks:{" "}
           {PUBLIC_PLAYBOOKS.filter((p) => p.slug !== slug).map((p, i, arr) => (
