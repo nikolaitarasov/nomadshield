@@ -205,3 +205,28 @@ export function modeledStateTax(abbr: string, income: number, filing: Filing): n
   }
   return Math.round(tax);
 }
+
+/** Households shown as worked examples on the move guides. */
+export const EXAMPLE_HOUSEHOLDS: readonly { income: number; filing: Filing; label: string }[] = [
+  { income: 100_000, filing: "single", label: "Single" },
+  { income: 150_000, filing: "single", label: "Single" },
+  { income: 250_000, filing: "single", label: "Single" },
+  { income: 300_000, filing: "married_jointly", label: "Married, filing jointly" },
+  { income: 600_000, filing: "married_jointly", label: "Married, filing jointly" },
+];
+
+/** Rounded to the nearest $100: these are estimates, not return-ready numbers. */
+export const roundHundred = (n: number) => Math.round(n / 100) * 100;
+
+/**
+ * Annual state income tax a full-year resident of `abbr` pays at each example
+ * household, i.e. what moving to a no-income-tax state saves. Empty if the
+ * state isn't modeled.
+ */
+export function savingsExamples(abbr: string) {
+  if (!STATE_MODELS[abbr]) return [];
+  return EXAMPLE_HOUSEHOLDS.map((h) => {
+    const tax = modeledStateTax(abbr, h.income, h.filing)!;
+    return { ...h, tax: roundHundred(tax), pct: Math.round((tax / h.income) * 1000) / 10 };
+  });
+}

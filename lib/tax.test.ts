@@ -1,7 +1,7 @@
 // Run: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bracketTax, modeledStateTax, STATE_MODELS } from "./tax.ts";
+import { bracketTax, modeledStateTax, savingsExamples, STATE_MODELS } from "./tax.ts";
 
 const near = (actual: number, expected: number, tol = 1) =>
   assert.ok(Math.abs(actual - expected) <= tol, `expected ~${expected}, got ${actual}`);
@@ -58,6 +58,18 @@ test("joint filing never costs more than single at the same household income", (
 test("tax never goes negative and unmodeled states return null", () => {
   for (const abbr of Object.keys(STATE_MODELS)) assert.equal(modeledStateTax(abbr, 0, "single"), 0);
   assert.equal(modeledStateTax("OR", 100_000, "single"), null);
+});
+
+test("move-guide examples: one row per household, rounded, rising with income", () => {
+  for (const abbr of Object.keys(STATE_MODELS)) {
+    const rows = savingsExamples(abbr);
+    assert.equal(rows.length, 5, abbr);
+    for (const r of rows) assert.equal(r.tax % 100, 0, abbr);
+    const singles = rows.filter((r) => r.filing === "single").map((r) => r.tax);
+    assert.deepEqual([...singles].sort((a, b) => a - b), singles, abbr);
+  }
+  assert.deepEqual(savingsExamples("OR"), []);
+  assert.equal(savingsExamples("CA")[1].tax, 9_600); // single $150k
 });
 
 test("every schedule ends with an open top bracket and rising bounds", () => {

@@ -6,6 +6,7 @@ import { POSTS } from "@/lib/blog";
 import { calculatorHref, getMovePair, MOVE_PAIRS, type MovePair } from "@/lib/moves";
 import { getPlaybook } from "@/lib/playbooks";
 import { siteUrl } from "@/lib/seo";
+import { savingsExamples, STATE_MODELS } from "@/lib/tax";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,19 +21,42 @@ function rateLine(p: MovePair) {
   return p.fromFlat ? `a flat ${p.fromTopRate}%` : `up to ${p.fromTopRate}%`;
 }
 
+const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/** Single filer at $150k and joint filers at $300k: the two headline examples. */
+function headline(p: MovePair) {
+  const rows = savingsExamples(p.from.abbr);
+  const single = rows.find((r) => r.filing === "single" && r.income === 150_000);
+  const joint = rows.find((r) => r.filing === "married_jointly" && r.income === 300_000);
+  return single && joint ? { single, joint } : null;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = getMovePair(slug);
   if (!p) return { title: "Move guide" };
+  const h = headline(p);
+  const money = h
+    ? `A single filer earning $150k pays about ${dollars(h.single.tax)} a year in ${p.fromName} income tax; ${p.toName} has none.`
+    : `${p.fromName} taxes income at ${rateLine(p)}; ${p.toName} has no state income tax.`;
   return {
     title: `${p.fromName} to ${p.toName} domicile: residency rules and 6 steps`,
-    description: `How ${p.fromName} decides you still live there, what to file the year you leave, and the 6 steps to establish ${p.toName} domicile. ${p.fromName} taxes income at ${rateLine(p)}; ${p.toName} has no state income tax.`,
+    description: `${money} How ${p.fromName} decides you still live there, what to file the year you leave, and the 6 steps to establish ${p.toName} domicile.`,
     alternates: { canonical: `/move/${p.slug}` },
   };
 }
 
 function faqs(p: MovePair) {
+  const h = headline(p);
   return [
+    ...(h
+      ? [
+          {
+            q: `How much tax do I save moving from ${p.fromName} to ${p.toName}?`,
+            a: `About ${dollars(h.single.tax)} a year for a single filer earning $150,000, and about ${dollars(h.joint.tax)} for a married couple filing jointly on $300,000. That is the ${p.fromName} income tax a full-year resident pays under its ${STATE_MODELS[p.from.abbr].year} brackets and standard deduction; ${p.toName} has no state income tax on wages. You only keep it if ${p.fromName} agrees your domicile changed, and the year you move is a part-year return.`,
+          },
+        ]
+      : []),
     {
       q: `Do I still owe ${p.fromName} tax after I move to ${p.toName}?`,
       a: `For income earned after your domicile changes, generally only on ${p.fromName}-source income (for example ${p.fromName} real estate or work physically done there). The year you move, you file a part-year return: ${p.from.moveYearReturn}`,
@@ -58,6 +82,8 @@ export default async function MovePage({ params }: { params: Promise<{ slug: str
   if (!p) notFound();
   const playbook = getPlaybook(p.to.abbr);
   const qa = faqs(p);
+  const examples = savingsExamples(p.from.abbr);
+  const modelYear = STATE_MODELS[p.from.abbr]?.year;
   const sameSource = MOVE_PAIRS.filter((m) => m.from.abbr === p.from.abbr && m.slug !== p.slug);
   const sameTarget = MOVE_PAIRS.filter((m) => m.to.abbr === p.to.abbr && m.slug !== p.slug);
   const posts = POSTS.filter((post) => {
@@ -119,6 +145,51 @@ export default async function MovePage({ params }: { params: Promise<{ slug: str
             See the {p.toName} playbook
           </Link>
         </div>
+
+        {examples.length > 0 && (
+          <section className="mt-12" aria-labelledby="savings-examples">
+            <h2 id="savings-examples" className="text-2xl font-semibold">
+              What leaving {p.fromName} is worth
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Estimated {p.fromName} income tax a full-year resident pays each year, which is what you stop paying once{" "}
+              {p.toName} is your domicile.
+            </p>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted-bg text-xs text-muted">
+                  <tr>
+                    <th scope="col" className="px-4 py-2.5 font-medium">Household income</th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">Filing status</th>
+                    <th scope="col" className="px-4 py-2.5 text-right font-medium">{p.fromName} tax / year</th>
+                    <th scope="col" className="px-4 py-2.5 text-right font-medium">{p.toName}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {examples.map((r) => (
+                    <tr key={`${r.income}-${r.filing}`} className="border-t border-border">
+                      <td className="px-4 py-2.5 font-mono">{dollars(r.income)}</td>
+                      <td className="px-4 py-2.5 text-muted">{r.label}</td>
+                      <td className="px-4 py-2.5 text-right font-mono">
+                        ~{dollars(r.tax)} <span className="text-xs text-muted">({r.pct}%)</span>
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono text-accent">$0</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              Wage or self-employment income taxed by {p.fromName} under its {modelYear} brackets and standard deduction,
+              rounded to the nearest $100. Leaves out itemized deductions, credits, local taxes, and a few high-income
+              rules, so it tends to run low. The year you move is a part-year return, and income {p.fromName} still
+              taxes after you leave (see below) isn&apos;t saved.{" "}
+              <Link href={calculatorHref(p)} className="text-accent hover:underline">
+                Run your own numbers →
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="mt-12">
           <h2 className="text-2xl font-semibold">How {p.fromName} decides you still live there</h2>
