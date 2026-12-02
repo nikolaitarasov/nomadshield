@@ -1,6 +1,7 @@
 import { DISCLAIMER_SHORT } from "./constants";
 import { getState, stateName } from "./states";
-import type { CalculatorInputs, CalculatorOutputs, RiskLevel } from "./types";
+import { modeledStateTax, STATE_MODELS } from "./tax";
+import type { CalculatorInputs, CalculatorOutputs, FilingStatus, RiskLevel } from "./types";
 
 export const DEFAULT_INPUTS: CalculatorInputs = {
   fromState: "CA",
@@ -33,28 +34,48 @@ export function saveDraft(inputs: CalculatorInputs) {
 }
 
 /**
- * Approximate effective rate from a top/flat table.
- * Flat and no-wage-tax states use the published rate.
- * Graduated states use a simplified curve so a $180k CA filer
- * is not charged the 13.3% millionaire bracket.
+ * Estimated state income tax for one filer.
+ * - Six source states (CA, NY, NJ, IL, MN, MA): published brackets, deductions
+ *   and surtaxes from lib/tax.ts, by filing status.
+ * - Other flat and no-wage-tax states: the published rate.
+ * - Other graduated states: a rough curve on the top rate, labeled as rough.
  */
-export function effectiveRate(abbr: string, income: number): { rate: number; topRate: number; label: string } {
+export function estimateStateTax(
+  abbr: string,
+  income: number,
+  filing: FilingStatus = "single",
+): { tax: number; rate: number; topRate: number; label: string } {
   const s = getState(abbr);
-  if (!s) return { rate: 0, topRate: 0, label: "Unknown state" };
-  if (s.noWageTax) return { rate: 0, topRate: 0, label: `${s.name} has no wage income tax` };
-  if (s.flat) return { rate: s.topRate, topRate: s.topRate, label: `${s.name} flat ${s.topRate}%` };
+  if (!s) return { tax: 0, rate: 0, topRate: 0, label: "Unknown state" };
+  if (s.noWageTax) return { tax: 0, rate: 0, topRate: 0, label: `${s.name} has no wage income tax` };
+
+  const pct = (tax: number) => (income > 0 ? Math.round((tax / income) * 1000) / 10 : 0);
+  const modeled = modeledStateTax(abbr, income, filing);
+  if (modeled !== null) {
+    const rate = pct(modeled);
+    return {
+      tax: modeled,
+      rate,
+      topRate: s.topRate,
+      label: `${s.name} ${STATE_MODELS[abbr].year} brackets: ~${rate}% of income (top ${s.topRate}%)`,
+    };
+  }
+  if (s.flat) {
+    return { tax: Math.round(income * (s.topRate / 100)), rate: s.topRate, topRate: s.topRate, label: `${s.name} flat ${s.topRate}%` };
+  }
 
   let factor = 0.5;
-  if (income >= 1_000_000) factor = 1;
-  else if (income >= 500_000) factor = 0.9;
-  else if (income >= 250_000) factor = 0.78;
-  else if (income >= 150_000) factor = 0.68;
-  else if (income >= 80_000) factor = 0.58;
-  const rate = Math.round(s.topRate * factor * 100) / 100;
+  if (income >= 1_000_000) factor = 0.9;
+  else if (income >= 500_000) factor = 0.8;
+  else if (income >= 250_000) factor = 0.7;
+  else if (income >= 150_000) factor = 0.62;
+  else if (income >= 80_000) factor = 0.55;
+  const rate = Math.round(s.topRate * factor * 10) / 10;
   return {
+    tax: Math.round(income * (rate / 100)),
     rate,
     topRate: s.topRate,
-    label: `${s.name} ~${rate}% effective (top ${s.topRate}%)`,
+    label: `${s.name} rough estimate ~${rate}% (top ${s.topRate}%)`,
   };
 }
 
@@ -137,11 +158,9 @@ export function previewBullets(inputs: CalculatorInputs): string[] {
 }
 
 export function calculate(inputs: CalculatorInputs): CalculatorOutputs {
-  const from = effectiveRate(inputs.fromState, inputs.income);
-  const to = getState(inputs.targetState);
-  const toRate = to?.noWageTax ? 0 : effectiveRate(inputs.targetState, inputs.income).rate;
-  const delta = Math.max(0, from.rate - toRate);
-  const annualSavings = Math.round(inputs.income * (delta / 100));
+  const from = estimateStateTax(inputs.fromState, inputs.income, inputs.filingStatus);
+  const to = estimateStateTax(inputs.targetState, inputs.income, inputs.filingStatus);
+  const annualSavings = Math.max(0, from.tax - to.tax);
   const risk = riskFor(inputs);
   const w2 = inputs.incomeTypes.includes("w2");
 
